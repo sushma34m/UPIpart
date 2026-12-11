@@ -26,8 +26,10 @@ export default function Scan() {
   const [status, setStatus] = useState('starting');
   const [error, setError] = useState('');
   const [manual, setManual] = useState('');
+  const [fileBusy, setFileBusy] = useState(false);
   const scannerRef = useRef(null);
   const handledRef = useRef(false);
+  const fileRef = useRef(null);
 
   useEffect(() => {
     let cancelled = false;
@@ -83,6 +85,50 @@ export default function Scan() {
       }
     };
   }, [navigate]);
+
+  const handleFile = async (event) => {
+    const file = event.target.files && event.target.files[0];
+    event.target.value = '';
+    if (!file) return;
+    setError('');
+    setFileBusy(true);
+    try {
+      const { Html5Qrcode } = await import('html5-qrcode');
+      const reader = new Html5Qrcode('qr-file-reader', { verbose: false });
+      let decoded = '';
+      try {
+        decoded = await reader.scanFile(file, false);
+      } finally {
+        try {
+          reader.clear();
+        } catch {
+          // nothing to clear
+        }
+      }
+      const parsed = parseUpi(decoded);
+      if (!parsed) {
+        setError('That image has no UPI QR code. Try another picture.');
+        return;
+      }
+      handledRef.current = true;
+      haptic(25);
+      const scanner = scannerRef.current;
+      scannerRef.current = null;
+      if (scanner) {
+        try {
+          await scanner.stop();
+          scanner.clear();
+        } catch {
+          // camera already off
+        }
+      }
+      navigate(`/pay?to=${encodeURIComponent(parsed.upi)}${parsed.amount ? `&amt=${parsed.amount}` : ''}`);
+    } catch {
+      setError('Could not read a QR code from that image.');
+    } finally {
+      setFileBusy(false);
+    }
+  };
 
   const submitManual = (event) => {
     event.preventDefault();
@@ -149,7 +195,20 @@ export default function Scan() {
           Camera frames never leave your device. Scanning is only for the demo.
         </p>
 
-        <form onSubmit={submitManual} className="mt-5 rounded-3xl bg-white/5 p-4 ring-1 ring-white/10">
+        <input ref={fileRef} type="file" accept="image/*" onChange={handleFile} className="hidden" />
+        <div id="qr-file-reader" className="hidden" />
+
+        <button
+          type="button"
+          onClick={() => fileRef.current && fileRef.current.click()}
+          disabled={fileBusy}
+          className="mt-4 flex w-full items-center justify-center gap-2 rounded-full bg-white/10 px-4 py-3 text-[13px] font-semibold text-white ring-1 ring-white/15 active:scale-[0.99] disabled:opacity-60"
+        >
+          {fileBusy ? <Spinner className="h-4 w-4 text-white" /> : <Icon name="image" className="h-4 w-4" />}
+          {fileBusy ? 'Reading image…' : 'Choose QR from gallery'}
+        </button>
+
+        <form onSubmit={submitManual} className="mt-4 rounded-3xl bg-white/5 p-4 ring-1 ring-white/10">
           <label className="mb-1.5 block text-[10px] font-bold uppercase tracking-wider text-white/50">
             Or enter a UPI ID
           </label>
