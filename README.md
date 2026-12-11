@@ -17,7 +17,7 @@ A **dummy UPI payment app** (GPay / PhonePe style) built for a hackathon demo. M
 | Realtime | Socket.io toasts + SSE stream for Fund Trail Investigator |
 | Demo panel | Hidden `/#/demo` route with 5 fraud scenarios, normal traffic and a live ticker |
 
-Screens: Splash → Login → Home → Pay (UPI ID + contact + PIN keypad + success/failure) → Scan & Pay (camera QR) → My QR → Request money → History + filters + search + detail → Notifications → Profile/Settings → Demo control panel.
+Screens: Splash → Login → Home → Pay (UPI ID + contact + PIN keypad + success/failure) → Scan & Pay (camera QR, or pick a QR photo from the gallery) → My QR → Request money → History + filters + search + detail → Notifications → Profile/Settings → Demo control panel.
 
 ---
 
