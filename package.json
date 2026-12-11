@@ -1,0 +1,25 @@
+{
+  "name": "paydemo",
+  "version": "1.0.0",
+  "private": true,
+  "description": "PayDemo - a dummy UPI payment app with fraud-detection hooks for Fund Trail Investigator",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "scripts": {
+    "dev": "concurrently -k -n SERVER,CLIENT -c green,cyan \"npm:dev:server\" \"npm:dev:client\"",
+    "dev:server": "npm --workspace server run dev",
+    "dev:client": "npm --workspace client run dev",
+    "build": "npm --workspace client run build",
+    "start": "npm --workspace server run start",
+    "seed": "npm --workspace server run seed",
+    "reset": "rm -f server/data/data.json && echo \"Demo data cleared. It will be re-seeded on next start.\""
+  },
+  "devDependencies": {
+    "concurrently": "^9.1.2"
+  },
+  "engines": {
+    "node": ">=18.17.0"
+  }
+}
