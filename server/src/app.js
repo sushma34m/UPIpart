@@ -13,6 +13,7 @@ import {
   ApiError,
   bus,
   findUser,
+  ensureUser,
   publicUser,
   publicTxn,
   publicRequest,
@@ -274,12 +275,15 @@ app.post('/api/login', (req, res) => {
 });
 
 app.get('/api/users/:upi', (req, res) => {
-  const user = requireUser(req.params.upi);
+  // A new UPI ID gets its own demo account, so money can be sent to it.
+  const known = findUser(req.params.upi);
+  const user = ensureUser(req.params.upi);
   res.json({
     ok: true,
     user: {
       ...publicUser(user),
       verified: true,
+      newAccount: !known,
       accountMasked: maskAccount(user.accountNo),
     },
   });

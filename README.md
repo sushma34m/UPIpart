@@ -129,7 +129,7 @@ Base URL: `http://localhost:4000`. All responses are JSON with `ok: true|false`.
 | GET | `/api/health` | – | Service status |
 | POST | `/api/login` | `{ upi }` | Demo login (no OTP) |
 | GET | `/api/users` | – | All demo accounts (no PIN, no balance) |
-| GET | `/api/users/:upi` | – | Name verification before a payment |
+| GET | `/api/users/:upi` | – | Name verification before a payment; a new UPI ID opens a new demo account (balance ₹0) |
 | GET | `/api/balance/:upi?pin=1234` | – | Balance, requires the UPI PIN |
 | POST | `/api/pay` | `{ fromUpi, toUpi, amount, note, pin }` | Payment |
 | POST | `/api/request` | `{ fromUpi, toUpi, amount, note }` | Collect request |

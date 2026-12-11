@@ -96,8 +96,14 @@ async function main() {
   check('login works', login.status === 200 && login.data.user.name === 'Ravi Kumar');
   const verify = await call('/api/users/anita@sbi');
   check('name verification', verify.status === 200 && verify.data.user.verified === true);
-  const unknown = await call('/api/users/nobody@nowhere');
-  check('unknown UPI -> 404', unknown.status === 404);
+  const fresh = await call('/api/users/nobody@nowhere');
+  check(
+    'new UPI ID -> new account',
+    fresh.status === 200 && fresh.data.user.newAccount === true && fresh.data.user.name === 'Nobody',
+    JSON.stringify(fresh.data),
+  );
+  const badUpi = await call('/api/users/not-a-upi');
+  check('invalid UPI -> 400', badUpi.status === 400 && badUpi.data.error.code === 'INVALID_UPI');
 
   console.log('\n3. Balance');
   const badPin = await call('/api/balance/ravi@canara?pin=0000');
@@ -117,6 +123,17 @@ async function main() {
   const shape = pay.data.transaction;
   const required = ['txnId', 'utr', 'timestamp', 'amount', 'currency', 'note', 'fromUpi', 'fromName', 'fromAccountNo', 'fromBank', 'toUpi', 'toName', 'toAccountNo', 'toBank', 'status', 'channel', 'deviceId', 'ipAddress', 'balanceAfterSender', 'balanceAfterReceiver'];
   check('contract shape complete', required.every((key) => shape[key] !== undefined), required.filter((k) => shape[k] === undefined).join(','));
+
+  const toNew = await call('/api/pay', {
+    method: 'POST',
+    body: { fromUpi: 'ravi@canara', toUpi: 'newpayee@upi', amount: '75', note: 'New UPI ID', pin: '1234' },
+  });
+  check(
+    'payment to a new UPI ID creates the account',
+    toNew.status === 200 && toNew.data.transaction.status === 'SUCCESS',
+    JSON.stringify(toNew.data),
+  );
+  check('new account named from the UPI ID', toNew.data.transaction?.toName === 'Newpayee');
 
   const self = await call('/api/pay', {
     method: 'POST',
